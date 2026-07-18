@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PLATFORM_ADMIN
+  ORG_OWNER
+  HR_MANAGER
+  IT_ADMIN
+  SECURITY_REVIEWER
+  MANAGER
+  AUDITOR
+  WORKER
+}
+
+enum WorkerStatus {
+  DRAFT
+  ACTIVE
+  LEAVE_OF_ABSENCE
+  TERMINATED
+}
+
+enum OnboardingStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETE
+}
+
+enum EmploymentType {
+  EMPLOYEE
+  CONTRACTOR
+}
+
+enum ContractStatus {
+  DRAFT
+  ACTIVE
+  SUPERSEDED
+}
+
+enum ComplianceTaskType {
+  ID_VERIFICATION
+  RIGHT_TO_WORK
+  PAYROLL_SETUP
+  SECURITY_TRAINING
+}
+
+enum ComplianceTaskStatus {
+  PENDING
+  COMPLETE
+  WAIVED
+}
+
+enum BundleSensitivity {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum GrantRequestType {
+  PERMANENT
+  TEMPORARY
+}
+
+enum GrantRequestStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PROVISIONED
+}
+
+enum AccessGrantStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum ReviewCycleStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+enum ReviewDecision {
+  PENDING
+  CERTIFIED
+  REVOKED
+}
+
+model Organization {
+  id            String               @id @default(cuid())
+  name          String
+  slug          String               @unique
+  homeCountry   String
+  createdAt     DateTime             @default(now())
+  users         AppUser[]
+  workers       Worker[]
+  contracts     EmploymentContract[]
+  compliance    ComplianceTask[]
+  bundles       AccessBundle[]
+  grantRequests AccessGrantRequest[]
+  grants        AccessGrant[]
+  reviewCycles  ReviewCycle[]
+  reviewItems   ReviewItem[]
+  auditLogs     AuditLog[]
+}
+
+model AppUser {
+  id                String               @id @default(cuid())
+  organizationId    String?
+  email             String               @unique
+  name              String
+  role              UserRole
+  managedWorkers    Worker[]             @relation("ManagerWorkers")
+  createdWorkers    Worker[]             @relation("CreatedWorkers")
+  requestedGrants   AccessGrantRequest[] @relation("RequestedGrant")
+  reviewedGrants    AccessGrantRequest[] @relation("ReviewedGrant")
+  reviewDecisions   ReviewItem[]
+  grantedAccess     AccessGrant[]
+  createdReviews    ReviewCycle[]
+  auditEntries      AuditLog[]
+  organization      Organization?        @relation(fields: [organizationId], references: [id])
+}
+
+model Worker {
+  id                String               @id @default(cuid())
+  organizationId    String
+  legalName         String
+  email             String
+  countryCode       String
+  workerStatus      WorkerStatus         @default(DRAFT)
+  onboardingStatus  OnboardingStatus     @default(NOT_STARTED)
+  employmentType    EmploymentType
+  hireDate          DateTime
+  managerUserId     String?
+  createdByUserId   String
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  organization      Organization         @relation(fields: [organizationId], references: [id])
+  manager           AppUser?             @relation("ManagerWorkers", fields: [managerUserId], references: [id])
+  createdBy         AppUser              @relation("CreatedWorkers", fields: [createdByUserId], references: [id])
+  contracts         EmploymentContract[]
+  complianceTasks   ComplianceTask[]
+  grantRequests     AccessGrantRequest[]
+  accessGrants      AccessGrant[]
+
+  @@index([organizationId, workerStatus])
+}
+
+model EmploymentContract {
+  id                String         @id @default(cuid())
+  organizationId    String
+  workerId          String
+  countryCode       String
+  annualSalaryUsd   Int
+  currency          String
+  status            ContractStatus @default(DRAFT)
+  startDate         DateTime
+  createdAt         DateTime       @default(now())
+  organization      Organization   @relation(fields: [organizationId], references: [id])
+  worker            Worker         @relation(fields: [workerId], references: [id])
+
+  @@index([organizationId, workerId, status])
+}
+
+model ComplianceTask {
+  id                String               @id @default(cuid())
+  organizationId    String
+  workerId          String
+  taskType          ComplianceTaskType
+  status            ComplianceTaskStatus @default(PENDING)
+  dueDate           DateTime
+  organization      Organization         @relation(fields: [organizationId], references: [id])
+  worker            Worker               @relation(fields: [workerId], references: [id])
+
+  @@index([organizationId, workerId, status])
+}
+
+model AccessBundle {
+  id                String               @id @default(cuid())
+  organizationId    String
+  name              String
+  systemName        String
+  description       String
+  sensitivity       BundleSensitivity
+  permissionKeys    String[]
+  organization      Organization         @relation(fields: [organizationId], references: [id])
+  grantRequests     AccessGrantRequest[]
+  grants            AccessGrant[]
+
+  @@unique([organizationId, systemName])
+}
+
+model AccessGrantRequest {
+  id                String             @id @default(cuid())
+  organizationId    String
+  workerId          String
+  requestedBundleId String
+  requestedByUserId String
+  reviewerUserId    String?
+  requestType       GrantRequestType
+  status            GrantRequestStatus @default(DRAFT)
+  justification     String
+  durationDays      Int?
+  submittedAt       DateTime?
+  approvedAt        DateTime?
+  expiresAt         DateTime?
+  createdAt         DateTime           @default(now())
+  organization      Organization       @relation(fields: [organizationId], references: [id])
+  worker            Worker             @relation(fields: [workerId], references: [id])
+  requestedBundle   AccessBundle       @relation(fields: [requestedBundleId], references: [id])
+  requestedBy       AppUser            @relation("RequestedGrant", fields: [requestedByUserId], references: [id])
+  reviewer          AppUser?           @relation("ReviewedGrant", fields: [reviewerUserId], references: [id])
+  resultingGrant    AccessGrant?
+
+  @@index([organizationId, status, createdAt])
+}
+
+model AccessGrant {
+  id                String            @id @default(cuid())
+  organizationId    String
+  workerId          String
+  bundleId          String
+  grantedByUserId   String
+  sourceRequestId   String?           @unique
+  status            AccessGrantStatus @default(ACTIVE)
+  startsAt          DateTime
+  expiresAt         DateTime?
+  createdAt         DateTime          @default(now())
+  organization      Organization      @relation(fields: [organizationId], references: [id])
+  worker            Worker            @relation(fields: [workerId], references: [id])
+  bundle            AccessBundle      @relation(fields: [bundleId], references: [id])
+  grantedBy         AppUser           @relation(fields: [grantedByUserId], references: [id])
+  sourceRequest     AccessGrantRequest? @relation(fields: [sourceRequestId], references: [id])
+  reviewItems       ReviewItem[]
+
+  @@index([organizationId, status, expiresAt])
+}
+
+model ReviewCycle {
+  id                String            @id @default(cuid())
+  organizationId    String
+  name              String
+  status            ReviewCycleStatus @default(DRAFT)
+  createdByUserId   String
+  openedAt          DateTime?
+  closedAt          DateTime?
+  createdAt         DateTime          @default(now())
+  organization      Organization      @relation(fields: [organizationId], references: [id])
+  createdBy         AppUser           @relation(fields: [createdByUserId], references: [id])
+  items             ReviewItem[]
+
+  @@index([organizationId, status])
+}
+
+model ReviewItem {
+  id                String         @id @default(cuid())
+  organizationId    String
+  reviewCycleId     String
+  accessGrantId     String
+  decision          ReviewDecision @default(PENDING)
+  decidedByUserId   String?
+  note              String?
+  decidedAt         DateTime?
+  organization      Organization   @relation(fields: [organizationId], references: [id])
+  reviewCycle       ReviewCycle    @relation(fields: [reviewCycleId], references: [id])
+  accessGrant       AccessGrant    @relation(fields: [accessGrantId], references: [id])
+  decidedBy         AppUser?       @relation(fields: [decidedByUserId], references: [id])
+
+  @@unique([reviewCycleId, accessGrantId])
+  @@index([organizationId, decision])
+}
+
+model AuditLog {
+  id                String       @id @default(cuid())
+  organizationId    String?
+  actorUserId       String
+  entityType        String
+  entityId          String
+  action            String
+  metadata          Json?
+  createdAt         DateTime     @default(now())
+  organization      Organization? @relation(fields: [organizationId], references: [id])
+  actor             AppUser      @relation(fields: [actorUserId], references: [id])
+
+  @@index([organizationId, entityType, entityId])
+}

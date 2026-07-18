@@ -1,0 +1,18 @@
+# Architecture Overview
+
+Workforce Access Ops combines Employer of Record workflows with identity and entitlement management in one multi-tenant SaaS codebase. The main product surface lives in [app/](/c:/Users/Owner/Desktop/ww1/app), where route handlers such as [app/api/workers/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/workers/route.ts) stay thin and pages such as [app/dashboard/workers/page.tsx](/c:/Users/Owner/Desktop/ww1/app/dashboard/workers/page.tsx) mount UI-specific components.
+
+The backend domain layers live under [src/](/c:/Users/Owner/Desktop/ww1/src). Business rules sit in services like [src/services/accessRequestService.ts](/c:/Users/Owner/Desktop/ww1/src/services/accessRequestService.ts), tenant-scoped persistence sits in repositories like [src/repositories/workerRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/workerRepository.ts), and auth, guards, validation, and HTTP helpers live in focused libraries such as [src/lib/auth/session.ts](/c:/Users/Owner/Desktop/ww1/src/lib/auth/session.ts), [src/lib/guards/require-permission.ts](/c:/Users/Owner/Desktop/ww1/src/lib/guards/require-permission.ts), and [src/lib/validation/grantRequestSchemas.ts](/c:/Users/Owner/Desktop/ww1/src/lib/validation/grantRequestSchemas.ts).
+
+The database contract is defined in [prisma/schema.prisma](/c:/Users/Owner/Desktop/ww1/prisma/schema.prisma), with sample tenant and catalog data in [prisma/seed.ts](/c:/Users/Owner/Desktop/ww1/prisma/seed.ts). Tests live in [tests/](/c:/Users/Owner/Desktop/ww1/tests), where each file targets a different boundary: authorization, validation, transition safety, and tenant isolation.
+
+Top-level folder responsibilities:
+
+- [app/](/c:/Users/Owner/Desktop/ww1/app) contains route handlers and page entrypoints. Example: [app/api/grant-requests/[requestId]/approve/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/grant-requests/[requestId]/approve/route.ts) verifies auth and delegates approval to the service layer.
+- [src/services/](/c:/Users/Owner/Desktop/ww1/src/services) owns workflow and state changes. Example: [src/services/reviewCycleService.ts](/c:/Users/Owner/Desktop/ww1/src/services/reviewCycleService.ts) opens review cycles and revokes grants on review decisions.
+- [src/repositories/](/c:/Users/Owner/Desktop/ww1/src/repositories) owns data access. Example: [src/repositories/accessRequestRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/accessRequestRepository.ts) scopes bundle, request, and grant reads by `organizationId`.
+- [src/lib/](/c:/Users/Owner/Desktop/ww1/src/lib) contains cross-cutting boundaries. Example: [src/lib/permissions/permissions.ts](/c:/Users/Owner/Desktop/ww1/src/lib/permissions/permissions.ts) is the single RBAC policy file.
+- [src/hooks/](/c:/Users/Owner/Desktop/ww1/src/hooks) bridges the UI to REST APIs. Example: [src/hooks/useReviewCycles.ts](/c:/Users/Owner/Desktop/ww1/src/hooks/useReviewCycles.ts) calls the review endpoints and invalidates query caches.
+- [src/components/](/c:/Users/Owner/Desktop/ww1/src/components) contains thin dashboard components. Example: [src/components/access-requests-page-client.tsx](/c:/Users/Owner/Desktop/ww1/src/components/access-requests-page-client.tsx) renders the review queue but does not own approval rules.
+- [src/jobs/](/c:/Users/Owner/Desktop/ww1/src/jobs) contains background workflow entrypoints. Example: [src/jobs/expireTemporaryGrantsJob.ts](/c:/Users/Owner/Desktop/ww1/src/jobs/expireTemporaryGrantsJob.ts) reuses the same access service used by interactive routes.
+- [docs/](/c:/Users/Owner/Desktop/ww1/docs) is the learning layer tied to real code paths.
