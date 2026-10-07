@@ -1,27 +1,27 @@
 # Build Journal
 
 ## Stage 1
-Built: The project shape, domain framing, and stack contract in [app/dashboard/page.tsx](/c:/Users/Owner/Desktop/ww1/app/dashboard/page.tsx), [package.json](/c:/Users/Owner/Desktop/ww1/package.json), and [prisma/schema.prisma](/c:/Users/Owner/Desktop/ww1/prisma/schema.prisma).
+Built: The project shape, domain framing, and stack contract in [app/dashboard/page.tsx](../../app/dashboard/page.tsx), [package.json](../../package.json), and [prisma/schema.prisma](../../prisma/schema.prisma).
 Decision: Use Next.js, TypeScript, PostgreSQL, Prisma, Tailwind, Zod, React Query, and REST.
 Why: This stack makes request boundaries, relational modeling, and backend flow tracing easy to study in one repo.
 
 ## Stage 2
-Built: Auth, RBAC, tenant guards, and route error handling in [src/lib/auth/session.ts](/c:/Users/Owner/Desktop/ww1/src/lib/auth/session.ts), [src/lib/permissions/permissions.ts](/c:/Users/Owner/Desktop/ww1/src/lib/permissions/permissions.ts), [src/lib/guards/require-permission.ts](/c:/Users/Owner/Desktop/ww1/src/lib/guards/require-permission.ts), and [src/lib/http/route.ts](/c:/Users/Owner/Desktop/ww1/src/lib/http/route.ts).
+Built: Auth, RBAC, tenant guards, and route error handling in [src/lib/auth/session.ts](../../src/lib/auth/session.ts), [src/lib/permissions/permissions.ts](../../src/lib/permissions/permissions.ts), [src/lib/guards/require-permission.ts](../../src/lib/guards/require-permission.ts), and [src/lib/http/route.ts](../../src/lib/http/route.ts).
 Decision: Keep auth demo-friendly but explicit in code instead of hiding it behind a third-party provider setup.
 Why: The learning goal is to trace session flow and authorization logic, not spend the whole project on auth vendor plumbing.
 
 ## Stage 3
-Built: Service and repository layers for workers, access requests, review cycles, and audit logging in [src/services/workerService.ts](/c:/Users/Owner/Desktop/ww1/src/services/workerService.ts), [src/services/accessRequestService.ts](/c:/Users/Owner/Desktop/ww1/src/services/accessRequestService.ts), [src/services/reviewCycleService.ts](/c:/Users/Owner/Desktop/ww1/src/services/reviewCycleService.ts), and the repository files under [src/repositories/](/c:/Users/Owner/Desktop/ww1/src/repositories).
+Built: Service and repository layers for workers, access requests, review cycles, and audit logging in [src/services/workerService.ts](../../src/services/workerService.ts), [src/services/accessRequestService.ts](../../src/services/accessRequestService.ts), [src/services/reviewCycleService.ts](../../src/services/reviewCycleService.ts), and the repository files under [src/repositories/](../../src/repositories).
 Decision: Put tenant filters in repositories and state transitions in services.
 Why: It keeps data isolation reviewable and business workflows reusable across routes and jobs.
 
 ## Stage 4
-Built: Thin REST routes and interactive pages in [app/api/](/c:/Users/Owner/Desktop/ww1/app/api), [src/hooks/](/c:/Users/Owner/Desktop/ww1/src/hooks), and [src/components/](/c:/Users/Owner/Desktop/ww1/src/components).
+Built: Thin REST routes and interactive pages in [app/api/](../../app/api), [src/hooks/](../../src/hooks), and [src/components/](../../src/components).
 Decision: Use React Query hooks per domain area instead of pushing fetch calls into page files.
 Why: It makes UI-to-API traces easy to follow and gives the app a realistic client-state shape without burying domain logic in components.
 
 ## Stage 5
-Built: Async workflow and tests in [src/jobs/expireTemporaryGrantsJob.ts](/c:/Users/Owner/Desktop/ww1/src/jobs/expireTemporaryGrantsJob.ts), [app/api/internal/jobs/expire-grants/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/internal/jobs/expire-grants/route.ts), and the four tests under [tests/](/c:/Users/Owner/Desktop/ww1/tests).
+Built: Async workflow and tests in [src/jobs/expireTemporaryGrantsJob.ts](../../src/jobs/expireTemporaryGrantsJob.ts), [app/api/internal/jobs/expire-grants/route.ts](../../app/api/internal/jobs/expire-grants/route.ts), and the four tests under [tests/](../../tests).
 Decision: Reuse the same service layer from the background job instead of building job-only logic.
 Why: That avoids policy drift between scheduled and interactive paths.
 
@@ -85,65 +85,92 @@ What different levels notice:
 ### Slice 1
 Purpose: Establish schema, stack, auth primitives, and permission vocabulary.
 Novel logic files:
-- [prisma/schema.prisma](/c:/Users/Owner/Desktop/ww1/prisma/schema.prisma)
-- [src/lib/auth/session.ts](/c:/Users/Owner/Desktop/ww1/src/lib/auth/session.ts)
-- [src/lib/permissions/permissions.ts](/c:/Users/Owner/Desktop/ww1/src/lib/permissions/permissions.ts)
-- [src/lib/http/route.ts](/c:/Users/Owner/Desktop/ww1/src/lib/http/route.ts)
+- [prisma/schema.prisma](../../prisma/schema.prisma)
+- [src/lib/auth/session.ts](../../src/lib/auth/session.ts)
+- [src/lib/permissions/permissions.ts](../../src/lib/permissions/permissions.ts)
+- [src/lib/http/route.ts](../../src/lib/http/route.ts)
 Reviewer focus:
-- Check that tenant-owned models in [prisma/schema.prisma](/c:/Users/Owner/Desktop/ww1/prisma/schema.prisma) all carry `organizationId`.
-- Check that [src/lib/auth/session.ts](/c:/Users/Owner/Desktop/ww1/src/lib/auth/session.ts) binds user and tenant together in `resolveDemoSession()`.
-- Check that [src/lib/permissions/permissions.ts](/c:/Users/Owner/Desktop/ww1/src/lib/permissions/permissions.ts) keeps platform-only powers out of org roles.
+- Check that tenant-owned models in [prisma/schema.prisma](../../prisma/schema.prisma) all carry `organizationId`.
+- Check that [src/lib/auth/session.ts](../../src/lib/auth/session.ts) binds user and tenant together in `resolveDemoSession()`.
+- Check that [src/lib/permissions/permissions.ts](../../src/lib/permissions/permissions.ts) keeps platform-only powers out of org roles.
 Stronger-reviewer flag: A junior reviewer might approve the demo auth as “good enough” without confirming that the replacement seam is isolated to one file.
 
 ### Slice 2
 Purpose: Build worker onboarding services and tenant-scoped repositories.
 Novel logic files:
-- [src/services/workerService.ts](/c:/Users/Owner/Desktop/ww1/src/services/workerService.ts)
-- [src/repositories/workerRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/workerRepository.ts)
-- [src/repositories/employmentRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/employmentRepository.ts)
-- [app/api/workers/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/workers/route.ts)
+- [src/services/workerService.ts](../../src/services/workerService.ts)
+- [src/repositories/workerRepository.ts](../../src/repositories/workerRepository.ts)
+- [src/repositories/employmentRepository.ts](../../src/repositories/employmentRepository.ts)
+- [app/api/workers/route.ts](../../app/api/workers/route.ts)
 Reviewer focus:
-- Verify the transaction in [src/services/workerService.ts](/c:/Users/Owner/Desktop/ww1/src/services/workerService.ts) covers worker, contract, tasks, and audit log.
-- Verify tenant filters in [src/repositories/workerRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/workerRepository.ts) for both list and lookup paths.
-- Verify [app/api/workers/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/workers/route.ts) keeps the route thin.
+- Verify the transaction in [src/services/workerService.ts](../../src/services/workerService.ts) covers worker, contract, tasks, and audit log.
+- Verify tenant filters in [src/repositories/workerRepository.ts](../../src/repositories/workerRepository.ts) for both list and lookup paths.
+- Verify [app/api/workers/route.ts](../../app/api/workers/route.ts) keeps the route thin.
 Stronger-reviewer flag: A junior reviewer might not question whether onboarding defaults should live in the service instead of the route.
 
 ### Slice 3
 Purpose: Implement access-request submission, approval, provisioning, and expiry.
 Novel logic files:
-- [src/services/accessRequestService.ts](/c:/Users/Owner/Desktop/ww1/src/services/accessRequestService.ts)
-- [src/repositories/accessRequestRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/accessRequestRepository.ts)
-- [app/api/grant-requests/[requestId]/approve/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/grant-requests/[requestId]/approve/route.ts)
-- [src/jobs/expireTemporaryGrantsJob.ts](/c:/Users/Owner/Desktop/ww1/src/jobs/expireTemporaryGrantsJob.ts)
+- [src/services/accessRequestService.ts](../../src/services/accessRequestService.ts)
+- [src/repositories/accessRequestRepository.ts](../../src/repositories/accessRequestRepository.ts)
+- [app/api/grant-requests/[requestId]/approve/route.ts](../../app/api/grant-requests/[requestId]/approve/route.ts)
+- [src/jobs/expireTemporaryGrantsJob.ts](../../src/jobs/expireTemporaryGrantsJob.ts)
 Reviewer focus:
-- Verify [src/services/accessRequestService.ts](/c:/Users/Owner/Desktop/ww1/src/services/accessRequestService.ts) rejects non-`SUBMITTED` approvals near `assertRequestApprovable()`.
-- Verify the provisioning transaction in [src/services/accessRequestService.ts](/c:/Users/Owner/Desktop/ww1/src/services/accessRequestService.ts) creates the grant and updates the request together.
-- Verify tenant scoping in [src/repositories/accessRequestRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/accessRequestRepository.ts) on request and bundle reads.
+- Verify [src/services/accessRequestService.ts](../../src/services/accessRequestService.ts) rejects non-`SUBMITTED` approvals near `assertRequestApprovable()`.
+- Verify the provisioning transaction in [src/services/accessRequestService.ts](../../src/services/accessRequestService.ts) creates the grant and updates the request together.
+- Verify tenant scoping in [src/repositories/accessRequestRepository.ts](../../src/repositories/accessRequestRepository.ts) on request and bundle reads.
 Stronger-reviewer flag: A junior reviewer might approve approval/provisioning as two separate writes without questioning failure behavior between them.
 
 ### Slice 4
 Purpose: Add certification review workflows.
 Novel logic files:
-- [src/services/reviewCycleService.ts](/c:/Users/Owner/Desktop/ww1/src/services/reviewCycleService.ts)
-- [src/repositories/reviewCycleRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/reviewCycleRepository.ts)
-- [app/api/review-cycles/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/review-cycles/route.ts)
-- [app/api/review-cycles/[cycleId]/items/[itemId]/decision/route.ts](/c:/Users/Owner/Desktop/ww1/app/api/review-cycles/[cycleId]/items/[itemId]/decision/route.ts)
+- [src/services/reviewCycleService.ts](../../src/services/reviewCycleService.ts)
+- [src/repositories/reviewCycleRepository.ts](../../src/repositories/reviewCycleRepository.ts)
+- [app/api/review-cycles/route.ts](../../app/api/review-cycles/route.ts)
+- [app/api/review-cycles/[cycleId]/items/[itemId]/decision/route.ts](../../app/api/review-cycles/[cycleId]/items/[itemId]/decision/route.ts)
 Reviewer focus:
-- Verify [src/services/reviewCycleService.ts](/c:/Users/Owner/Desktop/ww1/src/services/reviewCycleService.ts) snapshots active grants at cycle creation time.
-- Verify revocation in [src/services/reviewCycleService.ts](/c:/Users/Owner/Desktop/ww1/src/services/reviewCycleService.ts) updates both the review item and the grant.
-- Verify [src/repositories/reviewCycleRepository.ts](/c:/Users/Owner/Desktop/ww1/src/repositories/reviewCycleRepository.ts) scopes item lookup by tenant and cycle.
+- Verify [src/services/reviewCycleService.ts](../../src/services/reviewCycleService.ts) snapshots active grants at cycle creation time.
+- Verify revocation in [src/services/reviewCycleService.ts](../../src/services/reviewCycleService.ts) updates both the review item and the grant.
+- Verify [src/repositories/reviewCycleRepository.ts](../../src/repositories/reviewCycleRepository.ts) scopes item lookup by tenant and cycle.
 Stronger-reviewer flag: A junior reviewer might treat review items as passive records and miss that revocation changes live access.
 
 ### Slice 5
 Purpose: Add dashboard clients, React Query hooks, tests, and learning docs.
 Novel logic files:
-- [src/hooks/useWorkers.ts](/c:/Users/Owner/Desktop/ww1/src/hooks/useWorkers.ts)
-- [src/hooks/useGrantRequests.ts](/c:/Users/Owner/Desktop/ww1/src/hooks/useGrantRequests.ts)
-- [src/hooks/useReviewCycles.ts](/c:/Users/Owner/Desktop/ww1/src/hooks/useReviewCycles.ts)
-- [tests/services/accessRequestService.test.ts](/c:/Users/Owner/Desktop/ww1/tests/services/accessRequestService.test.ts)
-- [docs/learning/flow-traces.md](/c:/Users/Owner/Desktop/ww1/docs/learning/flow-traces.md)
+- [src/hooks/useWorkers.ts](../../src/hooks/useWorkers.ts)
+- [src/hooks/useGrantRequests.ts](../../src/hooks/useGrantRequests.ts)
+- [src/hooks/useReviewCycles.ts](../../src/hooks/useReviewCycles.ts)
+- [tests/services/accessRequestService.test.ts](../../tests/services/accessRequestService.test.ts)
+- [docs/learning/flow-traces.md](../../docs/learning/flow-traces.md)
 Reviewer focus:
 - Verify the hooks invalidate the right query keys after mutations.
-- Verify [tests/services/accessRequestService.test.ts](/c:/Users/Owner/Desktop/ww1/tests/services/accessRequestService.test.ts) protects the load-bearing transition.
+- Verify [tests/services/accessRequestService.test.ts](../../tests/services/accessRequestService.test.ts) protects the load-bearing transition.
 - Verify the docs reference real files and actual functions rather than hypothetical architecture.
 Stronger-reviewer flag: A junior reviewer might treat docs and tests as secondary, even though they are the main learning surface in this repo.
+
+## Retrospective: claims vs code
+
+The journal above records intent. This table checks each concrete claim against the code as it stands in the single commit in this repo's history.
+
+| Journal claim | Verdict | Evidence |
+| --- | --- | --- |
+| Stage 1: Next.js, TypeScript, PostgreSQL, Prisma, Tailwind, Zod, React Query, REST | **True** | `package.json` dependencies; `prisma/schema.prisma:5-8` |
+| Stage 2: "Auth, RBAC, tenant guards" | **Partly.** RBAC is used on every route; the tenant guards are written but never called | `src/lib/guards/require-permission.ts:22-38` (no callers) |
+| Stage 2: auth "explicit in code" | **True, and explicitly insecure.** Missing headers default to the owner | `src/lib/auth/session.ts:26-27` |
+| Stage 3: "tenant filters in repositories" | **True for reads.** Writes use `id` only, and the `organizationId` parameter is unused | `src/repositories/accessRequestRepository.ts:99-113,148-157,174-183` |
+| Stage 3: "state transitions in services" | **True**, but without concurrency guards | README findings F4-F6 |
+| Stage 4: React Query hook per domain area | **True**, 3 hooks files | `src/hooks/useWorkers.ts`, `useGrantRequests.ts`, `useReviewCycles.ts` |
+| Stage 4: "interactive pages" for the workflow | **Partly.** No page submits a grant request | `app/api/workers/[workerId]/grant-requests/route.ts:5` says "Future worker access-request UI" |
+| Stage 5: "the four tests" | **True**: 4 files, 4 `it` blocks | `tests/**` |
+| Stage 5: job reuses the service | **True** | `src/jobs/expireTemporaryGrantsJob.ts:13-15` |
+| Slice 1: "tenant-owned models all carry `organizationId`" | **True**; nullable only on `AppUser` and `AuditLog` | `prisma/schema.prisma:115,281` |
+| Slice 1: `resolveDemoSession()` "binds user and tenant together" | **Partly.** Not for `PLATFORM_ADMIN`, and not when the slug header is absent | `session.ts:32` |
+| Slice 1: "keeps platform-only powers out of org roles" | **True** for the one platform-only power (`internal-jobs:run`) | `src/lib/permissions/permissions.ts:37` |
+| Slice 2: transaction "covers worker, contract, tasks, and audit log" | **True** | `src/services/workerService.ts:56-102` |
+| Slice 3: rejects non-`SUBMITTED` approvals | **True for sequential calls.** Concurrent calls race | `accessRequestService.ts:120`; README F4 |
+| Slice 3: grant creation and request update are atomic | **True** | `accessRequestService.ts:109-174` |
+| Slice 4: "snapshots active grants at cycle creation time" | **Mostly.** The snapshot read happens before the transaction opens | `reviewCycleService.ts:41-50` |
+| Slice 4: revocation "updates both the review item and the grant" | **True**, but nothing prevents a later overwrite | `reviewCycleService.ts:114-133`; README F5, F6 |
+| Slice 5: "docs reference real files and actual functions" | **True for file paths** (after the absolute local-machine links were made repo-relative); several behavioural claims were corrected | this revision |
+
+**What the journal never mentions:** separation of duties, concurrency, unreachable states (`REJECTED`, `CLOSED`, `TERMINATED`), the missing submit UI, the absent `prisma/migrations/`, and that two of the eight roles have no user. These are the main gaps a reader needs to know about; see the README findings.
